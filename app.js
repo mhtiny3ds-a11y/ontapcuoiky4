@@ -61,6 +61,7 @@ function qParts(q) {
   const parts = VNTTS.questionParts(q);
   if (q.type === 'fill' && !q.read) parts.push('Các từ để chọn: ' + q.bank.map((w, i) => N((q.bankRead && q.bankRead[i]) || w)).join('; '));
   if (q.type === 'cls' && !q.read) parts.splice(1, 0, 'Các nhóm: ' + q.cats.map(c => N(c)).join('; ') + '.');
+  if (q.note) parts.splice(1, 0, 'Lưu ý: ' + N(q.note));
   return parts;
 }
 const passageParts = p => [N(p.t) + '.', p.by ? N(p.by) + '.' : '', ...p.ps.map(N)];
@@ -427,7 +428,7 @@ function vDo() {
   const pas = L.d.passage;
   const passBox = pas ? `<details class="pasbox" ${q.kn.some(k => k === 'doc_hieu' || k === 'bai_hoc') ? 'open' : ''}><summary>📖 Bài đọc: ${esc(pas.t)}</summary>${passageHtml(pas)}</details>` : '';
   const head = `${passBox}<div class="qbox"><div class="row between"><span class="qno">${L.s.name} · ${L.d.name} · ${qlbl(q)}</span>${sayParts(qParts(q))}</div>
-    <div class="qtext">${q.q}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}</div>`;
+    <div class="qtext">${q.q}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}${q.note ? `<div class="qnote">${q.note}</div>` : ''}</div>`;
 
   if (q.type === 'mcq') {
     return `${head}<div class="opts">${q.opts.map((o, i) => {

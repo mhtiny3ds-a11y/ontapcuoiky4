@@ -125,6 +125,10 @@ const SV = (w, h, body) => `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" 
 const T_ = (x, y, s) => `<text x="${x}" y="${y}" fill="#2B1D14" stroke="none" font-size="18" font-weight="800" font-family="Nunito,sans-serif" text-anchor="middle">${s}</text>`;
 const RA = (x, y, dx, dy) => `<path d="M${x + dx} ${y} L${x + dx} ${y + dy} L${x} ${y + dy}" stroke-width="1.6"/>`; // dấu góc vuông
 const FIG = {
+  // Đề 2 – hình ABCDE có đường chéo AD (AE ⊥ AB, AE ⊥ ED, góc ADC và góc BCD vuông)
+  t2c6: SV(340, 220, `<path d="M50 30 L230 30 L290 90 L200 180 L50 180 Z"/><path d="M50 30 L200 180"/>${RA(50, 30, 14, 14)}${RA(50, 180, 14, -14)}<path d="M190.1 170.1 L200 160.2 L209.9 170.1" stroke-width="1.6"/><path d="M280.1 80.1 L270.2 90 L280.1 99.9" stroke-width="1.6"/>${T_(38, 26, 'A')}${T_(236, 22, 'B')}${T_(304, 96, 'C')}${T_(204, 206, 'D')}${T_(36, 198, 'E')}`),
+  // Đề 7 – 4 hình: A hình bình hành, B hình chữ nhật, C hình thang, D hình thang vuông (vẽ lại)
+  t7c6: SV(400, 130, `<path d="M28 25 L92 25 L72 85 L8 85 Z"/><rect x="115" y="25" width="70" height="60"/>${RA(115, 25, 10, 10)}${RA(185, 25, -10, 10)}${RA(115, 85, 10, -10)}${RA(185, 85, -10, -10)}<path d="M232 25 L268 25 L292 85 L208 85 Z"/><path d="M312 25 L350 25 L390 85 L312 85 Z"/>${RA(312, 25, 10, 10)}${RA(312, 85, 10, -10)}${T_(50, 116, 'A')}${T_(150, 116, 'B')}${T_(250, 116, 'C')}${T_(350, 116, 'D')}`),
   // Đề 1 – hình thang vuông ABCD, đường chéo BD
   t1c8: SV(300, 170, `<path d="M50 30 L150 30 L250 130 L50 130 Z"/><path d="M150 30 L50 130"/>${RA(50, 30, 14, 14)}${RA(50, 130, 14, -14)}${T_(40, 26, 'A')}${T_(160, 26, 'B')}${T_(262, 150, 'C')}${T_(40, 150, 'D')}`),
   // Đề 4 – hình chữ nhật có 2 đường chéo
@@ -383,6 +387,10 @@ const TOAN = [
       '3 tấn = 3000 kg. 3000 + 50 = <b>3050 kg</b>.', '1 tấn = 1000 kg.'),
     M(5, ['hcn', 'tong_hieu'], 'Một khu vườn hình chữ nhật có tổng độ dài 2 cạnh liên tiếp bằng 48 m, chiều dài hơn chiều rộng 8 m. Diện tích khu vườn là:', ['96 m²', '560 m²', '42 m²', '960 m²'], 1,
       'Dài + rộng = 48 m.<br>Chiều dài: (48 + 8) : 2 = 28 (m). Chiều rộng: 48 − 28 = 20 (m).<br>Diện tích: 28 × 20 = <b>560 m²</b>.', '2 cạnh liên tiếp là chiều dài và chiều rộng. Dùng tổng – hiệu.'),
+    FL(0, ['goc', 'vuong_goc'], 'Quan sát hình ABCDE (có đường chéo AD) rồi điền vào chỗ trống:',
+      'Hình bên có [[4]] góc vuông, [[2]] góc tù và [[3]] góc nhọn.<br>Cạnh AE vuông góc với cạnh [[ED|AB#v]] và cạnh [[ED|AB#v]].',
+      ['2', '3', '4', '5', 'ED', 'AB', 'BC', 'CD'], 'Tìm các dấu góc vuông trước. Góc rộng hơn góc vuông là góc tù, góc hẹp hơn góc vuông là góc nhọn.',
+      { fig: FIG.t2c6, why: '<b>4 góc vuông:</b><br>– Góc đỉnh A, cạnh AB và AE.<br>– Góc đỉnh E, cạnh EA và ED.<br>– Góc đỉnh D, cạnh DA và DC.<br>– Góc đỉnh C, cạnh CB và CD.<br><b>2 góc tù:</b><br>– Góc đỉnh D, cạnh DC và DE.<br>– Góc đỉnh B, cạnh BA và BC.<br><b>3 góc nhọn:</b><br>– Góc đỉnh A, cạnh AE và AD.<br>– Góc đỉnh D, cạnh DA và DE.<br>– Góc đỉnh A, cạnh AB và AD.<br>Cạnh AE vuông góc với cạnh <b>ED</b> và cạnh <b>AB</b>.' }),
     M(6, 'thuan_tien', 'Phép tính (25 + a) + 75 có thể được viết thành phép tính nào dưới đây?', ['25 + (a + 75)', 'a + 100', 'a + 25', 'a + 75'], [0, 1],
       'Theo tính chất kết hợp: (25 + a) + 75 = 25 + (a + 75). Đổi chỗ rồi nhóm 25 với 75: = a + 100. Cả A và B đều đúng.', 'Nhóm lại 25 với 75 thì được bao nhiêu?'),
     M(7, 'thu_tu', 'Giá trị của biểu thức 5125 − 575 : 5 là:', ['4950', '5001', '5010', '5100'], 2,
@@ -515,6 +523,16 @@ const TOAN = [
       ['6350', '6035', '7', '30', '20', '45', '50'], '1 phút = 60 giây: 450 giây = 420 giây + 30 giây. 1 thế kỉ = 100 năm: 100 : 5 = 20.', { lbl: 'Bài 2' }),
     M(14, ['tong_hieu', 'kl'], 'Hai thửa ruộng thu hoạch được tất cả 5 tấn 2 tạ thóc. Thửa thứ nhất thu được nhiều hơn thửa thứ hai 8 tạ thóc. Hỏi mỗi thửa thu hoạch được bao nhiêu ki-lô-gam thóc?', ['Thửa 1: 3000 kg, thửa 2: 2200 kg.', 'Thửa 1: 2200 kg, thửa 2: 3000 kg.', 'Thửa 1: 3400 kg, thửa 2: 1800 kg.', 'Thửa 1: 2600 kg, thửa 2: 2600 kg.'], 0,
       'Đổi: 5 tấn 2 tạ = 5200 kg; 8 tạ = 800 kg.<br>Thửa 1: (5200 + 800) : 2 = 3000 (kg).<br>Thửa 2: 5200 − 3000 = 2200 (kg).', 'Đổi hết ra ki-lô-gam trước khi tính.', { lbl: 'Bài 3' }),
+    O(0, ['tong_hieu', 'chan_le'], 'Hai số lẻ liên tiếp có tổng là 250. Tìm hai số đó?', [
+      ['Hai số lẻ liên tiếp hơn kém nhau 2 đơn vị (ví dụ 7 và 9).', true],
+      ['Làm theo tổng – hiệu: số bé là (250 − 2) : 2 = 124, số lớn là 124 + 2 = 126.', true],
+      ['Nhưng 124 và 126 là số chẵn, không phải số lẻ.', true],
+      ['Vậy đề bị in sai: không có hai số lẻ liên tiếp nào có tổng là 250.', true],
+      ['Hai số lẻ liên tiếp hơn kém nhau 1 đơn vị.', false],
+      ['Hai số đó là 125 và 125.', false],
+    ], 'Hai số lẻ liên tiếp hơn kém nhau 2 đơn vị…',
+      '<b>Vì sao đề sai?</b><br>Hai số lẻ liên tiếp hơn kém nhau 2 đơn vị. Làm theo cách tìm hai số khi biết tổng và hiệu.<br>Số bé là: (250 − 2) : 2 = 124.<br>Số lớn là: 124 + 2 = 126.<br>Nhưng 124 và 126 đều là <b>số chẵn</b>. Vậy không có hai số lẻ liên tiếp nào có tổng là 250: đề bị in sai.<br><b>Đề đúng nên là:</b> Hai số <b>chẵn</b> liên tiếp có tổng là 250. Tìm hai số đó?<br><b>Bài giải</b><br>Hai số chẵn liên tiếp hơn kém nhau 2 đơn vị.<br>Số bé là: (250 − 2) : 2 = 124.<br>Số lớn là: 124 + 2 = 126.<br>Đáp số: 124 và 126.',
+      { lbl: 'Bài 4', note: '⚠️ Đề gốc bị in sai. Con làm bài để hiểu vì sao sai và cách làm đúng nhé.' }),
   ] },
 
   /* ---------------- ĐỀ 7 ---------------- */
@@ -529,6 +547,9 @@ const TOAN = [
       'Nhọn bé hơn vuông. Tù lớn hơn vuông nhưng bé hơn bẹt. Bẹt bằng hai góc vuông.', 'Góc nhọn bé hay lớn hơn góc vuông?'),
     M(5, 'lam_tron', 'Sau 5 năm, một xã thu hoạch được 1 797 418 tạ thóc. Nếu làm tròn số đến hàng trăm nghìn thì ta nói xã đó thu hoạch được bao nhiêu tạ thóc?', ['1 700 000 tạ', '2 800 000 tạ', '1 800 000 tạ', '2 000 000 tạ'], 2,
       'Hàng trăm nghìn là 7, chữ số bên phải là 9 (từ 5 trở lên) nên thêm 1: <b>1 800 000</b>.', 'Chữ số ngay bên phải hàng trăm nghìn là 9.'),
+    M(0, ['goc', 'song_song'], 'Hình có 2 góc nhọn, 2 góc tù và 2 cặp cạnh song song là:', ['Hình A', 'Hình B', 'Hình C', 'Hình D'], 0,
+      'Hình A là <b>hình bình hành</b>: có 2 góc nhọn, 2 góc tù và 2 cặp cạnh song song. Hình B (hình chữ nhật) có 4 góc vuông. Hình C và hình D (hình thang) chỉ có 1 cặp cạnh song song.',
+      'Tìm hình không có góc vuông nào, mà cạnh đối diện song song từng đôi một.', { fig: FIG.t7c6, note: 'Hình được vẽ lại theo đề gốc.' }),
     M(6, 'dien_tich_dv', 'Số thích hợp để điền vào chỗ chấm: 6 m² 9 dm² = …… dm²', ['69', '690', '6090', '609'], 3,
       '6 m² = 600 dm². 600 + 9 = <b>609 dm²</b>.', '1 m² = 100 dm².'),
     M(7, 'gap_lan', 'Cho một số có sáu chữ số. Nếu viết thêm chữ số 3 vào bên trái số đó thì được số mới hơn số đã cho bao nhiêu đơn vị?', ['3 000 000', '300 000', '3000', '300'], 0,
@@ -613,6 +634,10 @@ const TOAN = [
       '546 dm² = 500 dm² + 46 dm² = <b>5 m² 46 dm²</b>.', '100 dm² = 1 m².'),
     TF(3, ['thoi_gian', 'the_ki'], 'Đúng ghi Đ, sai ghi S:', [['120 phút = 2 giờ', true], ['1/2 phút = 36 giây', false], ['Năm 2000 thuộc thế kỉ 21', false], ['Năm 2008 thuộc thế kỉ 21', true]],
       'a) Đúng: 60 × 2 = 120. b) Sai: nửa phút là 30 giây. c) Sai: năm 2000 thuộc thế kỉ 20. d) Đúng.', '1 phút = 60 giây. Thế kỉ 21 bắt đầu từ năm 2001.', { qr: 'Ý nào đúng, ý nào sai?' }),
+    M(0, 'dat_cong', 'Trong phong trào trồng cây xanh, tỉnh A trồng được 360 475 cây, tỉnh B trồng được 287 849 cây. Hỏi cả hai tỉnh trồng được tất cả bao nhiêu cây?', ['589 191 cây', '598 194 cây', '648 324 cây', '598 199 cây'], 2,
+      '<pre class="col">  360 475\n+ 287 849\n─────────\n  648 324</pre><ol class="steps"><li>Hàng đơn vị: 5 + 9 = 14, viết 4, nhớ 1.</li><li>Hàng chục: 7 + 4 = 11, thêm 1 là 12, viết 2, nhớ 1.</li><li>Hàng trăm: 4 + 8 = 12, thêm 1 là 13, viết 3, nhớ 1.</li><li>Hàng nghìn: 0 + 7 = 7, thêm 1 là 8, viết 8.</li><li>Hàng chục nghìn: 6 + 8 = 14, viết 4, nhớ 1.</li><li>Hàng trăm nghìn: 3 + 2 = 5, thêm 1 là 6, viết 6.</li></ol>Cả hai tỉnh trồng được <b>648 324 cây</b>.',
+      'Cộng hai số. Đặt tính thẳng cột rồi cộng từ phải sang trái.',
+      { note: '⚠️ Đáp án in trong đề gốc bị sai: đáp án C in là 648 306, không có đáp án nào đúng. Kết quả đúng là 360 475 + 287 849 = 648 324, app đã sửa lại đáp án C.' }),
     M(4, 'goc', 'Góc tạo bởi 2 kim đồng hồ khi đồng hồ chỉ 3 giờ có số đo là:', ['45°', '90°', '120°', '180°'], 1,
       'Lúc 3 giờ, kim phút chỉ số 12, kim giờ chỉ số 3: tạo thành <b>góc vuông</b> (90 độ).', 'Hình dung đồng hồ lúc 3 giờ: hai kim tạo thành góc gì?'),
     M(5, 'goc', 'Cho hình vẽ. Góc tù trong hình là góc nào?', ['Góc đỉnh C; cạnh CB, CA.', 'Góc đỉnh A; cạnh AB, AC.', 'Góc đỉnh B; cạnh BA, BC.', 'Không có góc nào.'], 0,
@@ -727,6 +752,9 @@ const TV = [
       'Đom Đóm nói: "Bạn Giọt Sương <b>khiêm tốn</b> quá!"', 'Đom Đóm đã khen Giọt Sương thế nào?'),
     M(5, 'bai_hoc', 'Khi đọc câu chuyện, em rút ra bài học gì khi khen ngợi người khác?', ['Khen ngợi người khác là điều bắt buộc trong cuộc nói chuyện.', 'Lời khen phải có cơ sở, xuất phát từ sự chân thành.', 'Cần khen ngợi người khác sau khi người đó khen ngợi mình.', 'Lời khen không cần thiết phải chính xác so với thực tế.'], 1,
       'Đom Đóm và Giọt Sương khen nhau bằng những điều có thật, rất chân thành.', 'Lời khen tốt là lời khen thật lòng và đúng sự thật.'),
+    M(0, 'tt_muc_do', 'Dòng nào dưới đây sắp xếp các tính từ theo mức độ tăng dần?', ['Đẹp, xinh xắn, đẹp hơn, đẹp nhất.', 'Xinh xắn, đẹp, đẹp hơn, đẹp nhất.', 'Đẹp nhất, đẹp hơn, xinh xắn, đẹp.', 'Đẹp nhất, đẹp hơn, đẹp, xinh xắn.'], 1,
+      '"Xinh xắn" chỉ mức độ đẹp nhẹ hơn "đẹp". Tiếp theo là "đẹp hơn", cao nhất là "đẹp nhất". Thứ tự tăng dần: <b>xinh xắn, đẹp, đẹp hơn, đẹp nhất</b>.',
+      'Tăng dần là từ ít đến nhiều. Từ chỉ mức cao nhất ("đẹp nhất") đứng cuối cùng.'),
     M(6, 'nhan_hoa', 'Trong câu: "Càng đến gần, Đom Đóm lại càng thấy Giọt Sương đẹp hơn.", tác giả đã nhân hóa bằng những cách nào?', ['Dùng từ ngữ gọi người, từ ngữ tả người để gọi và tả vật.', 'Dùng từ ngữ gọi người để gọi vật và nói với vật như nói với người.', 'Dùng từ ngữ tả người để tả cho vật và nói với vật như nói với người.', 'Cả A và B đều đúng.'], 0,
       'Đom Đóm, Giọt Sương được viết hoa như tên người (gọi vật như người), "thấy" là hoạt động của người (tả vật như người).', 'Trong câu có ai đang nói với ai không?'),
     M(7, 'gach_ngang', 'Dấu gạch ngang trong đoạn sau có tác dụng gì?<br><i>Đom Đóm cất tiếng:<br>– Chào bạn Giọt Sương, trông bạn lung linh tỏa sáng như một viên ngọc vậy!</i>', ['Đánh dấu lời nói trực tiếp (lời đối thoại) của nhân vật.', 'Nối các từ ngữ trong một liên danh.', 'Đánh dấu các ý liệt kê.', 'Không có tác dụng gì.'], 0,
@@ -1052,6 +1080,9 @@ TV.push(
       { read: 'Đề bốn: Viết đơn xin nghỉ một buổi học hoặc xin tham gia một câu lạc bộ yêu thích.' }),
   ] },
 );
+
+/* Đánh số câu theo thứ tự trong mỗi đề (khớp số câu của đề gốc) */
+[TOAN, TV].forEach(ds => ds.forEach(d => d.qs.forEach((q, i) => { q.n = i + 1; })));
 
 const SUBJECTS = [
   { id: 'toan', name: 'Toán', ic: '🔢', c: '#E0663A', des: TOAN },

@@ -177,7 +177,7 @@
     // các con số còn lại
     s = s.replace(/\d+/g, m => ' ' + numWords(m) + ' ');
     // dấu câu & khoảng trắng
-    s = s.replace(/\s*([,.;:!?])\s*/g, '$1 ').replace(/([,;:])(\s*[,;:])+/g, '$1').replace(/,\s*\./g, '.').replace(/\.\s*,/g, '.');
+    s = s.replace(/\s*([,.;:!?])\s*/g, '$1 ').replace(/([,;:])(\s*[,;:])+/g, '$1').replace(/,\s*\./g, '.').replace(/([:;])\s*\.(?!\.)/g, '$1').replace(/\.\s*,/g, '.');
     s = s.replace(/([.!?])\s*\.(?!\.)/g, '$1').replace(/\s+/g, ' ').replace(/^[\s,.;:]+/, '').trim();
     return s;
   }
