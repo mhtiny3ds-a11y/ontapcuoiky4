@@ -254,3 +254,25 @@ ol.steps li{margin:3px 0}
 .proofread{font-size:15px;background:var(--jade-soft);border-radius:10px;padding:6px 10px;color:#14543F}
 .proofread div{margin:2px 0}
 .qnote{margin-top:10px;background:var(--gold-soft);border:2px dashed var(--gold);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700;color:var(--ink-2)}
+
+/* ===== nháp đặt tính (ô li như vở) ===== */
+.calcpad{--cs:min(46px,calc((min(100vw,560px) - 62px) / var(--N)));display:flex;justify-content:center;align-items:flex-start;gap:0;padding:12px 5px 14px;border-radius:var(--r-lg);border:2px solid #CFE0F2;
+  background-color:#fff;background-image:linear-gradient(#E3EEF9 1px,transparent 1px),linear-gradient(90deg,#E3EEF9 1px,transparent 1px);background-size:calc(var(--cs) / 2) calc(var(--cs) / 2);overflow-x:auto}
+.calcgrid{display:grid;grid-template-columns:repeat(var(--n),var(--cs))}
+.cc{position:relative;width:var(--cs);height:calc(var(--cs) * 1.15);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:calc(var(--cs) * .82);line-height:1;color:var(--ink)}
+.cc.cr{height:calc(var(--cs) * .6);font-size:calc(var(--cs) * .45);color:var(--plum)}
+.cc.line{border-bottom:3px solid var(--ink)}
+.cc.sign{color:var(--ink-2)}
+.cc.pen{color:#5B3FB5}
+.cc.hl{background:rgba(59,130,196,.18);border-radius:8px}
+.cc.cur{background:#FFE7B3;outline:3px dashed var(--gold);outline-offset:-3px;border-radius:8px;color:var(--ink-3);animation:bob 1.2s infinite}
+.cc.cur.no{background:var(--wrong-soft);outline-color:var(--wrong);animation:shake .35s}
+.cc.empty::after{content:'';position:absolute;inset:5px;border:2px dashed var(--line);border-radius:6px}
+.cc sup{position:absolute;top:1px;left:1px;font-size:calc(var(--cs) * .4);color:var(--plum)}
+.divr{border-left:3px solid var(--ink);padding-left:2px;margin-left:2px}
+.divb{border-bottom:3px solid var(--ink);min-width:calc(var(--cs) * max(var(--n), 2))}
+.calcask{display:flex;gap:10px;align-items:center;background:var(--sky-soft);border-radius:16px;padding:10px 12px;font-size:19px}
+.numpad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.nk{min-height:58px;border-radius:16px;background:var(--surface);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--f-display);font-weight:800;font-size:30px}
+.nk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.nk.no{background:var(--wrong-soft);border-color:var(--wrong);animation:shake .35s}

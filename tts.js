@@ -103,7 +103,7 @@
 
   /* Chuẩn hoá 1 đoạn văn để đọc. */
   function norm(text) {
-    let s = decode(String(text));
+    let s = decode(String(text)).replace(/[\u00A0\u202F\u2007]/g, ' ');
     for (const [re, w] of SAYAS) s = s.replace(re, w);
     s = s.replace(/<br\s*\/?>/gi, '. ').replace(/<\/(li|p|div)>/gi, '. ').replace(/<[^>]+>/g, ' ');
     // bỏ biểu tượng cảm xúc (máy có thể đọc tên emoji)

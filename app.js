@@ -43,6 +43,7 @@ const totalStars = p => Object.values(p.done || {}).reduce((a, b) => a + b, 0) +
 const avaBg = a => AVA_BG[Math.max(0, AVATARS.indexOf(a))];
 const ava = (a, cls = '') => `<span class="ava ${cls}" style="--ac:${avaBg(a)}">${a}</span>`;
 const isAns = (q, i) => [].concat(q.ans).includes(i);
+const nb = h => String(h).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0');
 const noPre = h => String(h || '').replace(/<pre[\s\S]*?<\/pre>/g, ' ');
 
 /* =========================================================
@@ -239,7 +240,7 @@ function vSubjects() {
 }
 
 /* ----- Lộ trình 1 đề ----- */
-const NODE_IC = { mcq: '🔘', tf: '✔️', cls: '🗂️', fill: '✍️', match: '🔗', open: '📝' };
+const NODE_IC = { calc: '🧮', mcq: '🔘', tf: '✔️', cls: '🗂️', fill: '✍️', match: '🔗', open: '📝' };
 function nextQ(p, d) { return d.qs.find(q => !p.done[qid(d, q)]); }
 function vPath() {
   const p = prof(), s = subj(UI.sid);
@@ -336,6 +337,7 @@ function recallFor(p, s, q) {
   return cands[0];
 }
 function initDo(q) {
+  if (q.type === 'calc') return { plan: calcPlan(q), cur: 0, tries: 0, bad: null, msg: null };
   if (q.type === 'mcq') return { wrong: [], solved: false, msg: null };
   if (q.type === 'tf') return { ans: q.items.map(() => null), wrong: q.items.map(() => []), msg: null };
   if (q.type === 'cls') return { res: q.items.map(() => null), cur: 0, tries: 0, bad: null, msg: null };
@@ -349,6 +351,7 @@ function initDo(q) {
 }
 function doSolved() {
   const q = L.q, st = L.st;
+  if (q.type === 'calc') return st.cur >= st.plan.steps.length;
   if (q.type === 'mcq') return st.solved;
   if (q.type === 'tf') return st.ans.every(a => a !== null);
   if (q.type === 'cls') return st.res.every(a => a !== null);
@@ -428,12 +431,13 @@ function vDo() {
   const pas = L.d.passage;
   const passBox = pas ? `<details class="pasbox" ${q.kn.some(k => k === 'doc_hieu' || k === 'bai_hoc') ? 'open' : ''}><summary>📖 Bài đọc: ${esc(pas.t)}</summary>${passageHtml(pas)}</details>` : '';
   const head = `${passBox}<div class="qbox"><div class="row between"><span class="qno">${L.s.name} · ${L.d.name} · ${qlbl(q)}</span>${sayParts(qParts(q))}</div>
-    <div class="qtext">${q.q}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}${q.note ? `<div class="qnote">${q.note}</div>` : ''}</div>`;
+    <div class="qtext">${nb(q.q)}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}${q.note ? `<div class="qnote">${q.note}</div>` : ''}</div>`;
 
+  if (q.type === 'calc') return head + calcView(q, st);
   if (q.type === 'mcq') {
     return `${head}<div class="opts">${q.opts.map((o, i) => {
       const cls = st.solved && isAns(q, i) ? 'ok' : st.wrong.includes(i) ? 'no' : '';
-      return `<button class="opt ${cls}" data-act="mcq" data-i="${i}" ${st.solved || st.wrong.includes(i) ? 'disabled' : ''}><span class="L">${LETTERS[i]}</span><span>${o}</span></button>`;
+      return `<button class="opt ${cls}" data-act="mcq" data-i="${i}" ${st.solved || st.wrong.includes(i) ? 'disabled' : ''}><span class="L">${LETTERS[i]}</span><span>${nb(o)}</span></button>`;
     }).join('')}</div>${hintBox(st.msg)}`;
   }
   if (q.type === 'tf') {
@@ -505,6 +509,179 @@ function vDo() {
   }
   return head;
 }
+
+/* =========================================================
+   ĐẶT TÍNH: con nháp ngay trên app, viết TỪNG CHỮ SỐ như trong vở.
+   Cộng, trừ, nhân: viết kết quả từ phải sang trái (hàng đơn vị trước).
+   Chia: từ trái sang phải: viết thương → viết số dư → hạ chữ số tiếp theo.
+   ========================================================= */
+const HN = ['đơn vị', 'chục', 'trăm', 'nghìn', 'chục nghìn', 'trăm nghìn', 'triệu'];
+function calcPlan(q) {
+  const a = q.a, b = q.b, op = q.op, A = String(a), B = String(b);
+  const steps = [], notes = [];
+  if (op === ':') {
+    const D = A.split('').map(Number);
+    let idx = 0, cur = D[0], row = 0, qi = 0;
+    while (cur < b && idx < D.length - 1) { idx++; cur = cur * 10 + D[idx]; }
+    let hl = []; for (let i = 0; i <= idx; i++) hl.push([0, i]);
+    for (;;) {
+      const t = Math.floor(cur / b), r = cur - t * b;
+      steps.push({ cell: ['q', qi], d: t, hl: hl.concat([['dv']]),
+        ask: `${cur} chia ${b} được mấy?`,
+        hint: `Nhẩm bảng nhân ${b}: ${b} nhân mấy thì gần bằng ${cur} nhất mà không lớn hơn ${cur}?`,
+        say: `${cur} chia ${b} được ${t}, viết ${t} ở thương.` });
+      qi++; row++;
+      steps.push({ cell: [row, idx], d: r, hl: hl.concat([['q', qi - 1], ['dv']]),
+        ask: `${t} nhân ${b} bằng ${t * b}; ${cur} trừ ${t * b} bằng mấy?`,
+        hint: `Lấy ${cur} − ${t * b}. Số dư luôn bé hơn số chia ${b}.`,
+        say: `${t} nhân ${b} bằng ${t * b}; ${cur} trừ ${t * b} bằng ${r}, viết ${r}.` });
+      if (idx >= D.length - 1) break;
+      idx++;
+      const d = D[idx];
+      steps.push({ cell: [row, idx], d, hl: [[0, idx]],
+        ask: 'Hạ chữ số tiếp theo của số bị chia xuống. Con viết chữ số nào?',
+        hint: 'Nhìn số bị chia ở hàng trên cùng: lấy chữ số đứng ngay sau những chữ số đã dùng.',
+        say: `Hạ ${d}, được ${r * 10 + d}.` });
+      cur = r * 10 + d;
+      hl = [[row, idx - 1], [row, idx]];
+    }
+    const rem = a % b;
+    if (rem) notes.push(`Số dư ${rem} bé hơn số chia ${b}.`);
+    return { div: true, D, rows: row + 1, qlen: qi, steps, notes };
+  }
+  const R = op === '+' ? a + b : op === '−' ? a - b : a * b;
+  const Rs = String(R);
+  const da = A.split('').reverse().map(Number), db = B.split('').reverse().map(Number);
+  let carry = 0;
+  for (let k = 0; k < Rs.length; k++) {
+    const hn = 'Hàng ' + HN[k];
+    const st = { cell: ['r', k], d: +Rs[Rs.length - 1 - k], hl: [] };
+    if (op === '+') {
+      const terms = [da[k], db[k]].filter(v => v !== undefined);
+      st.hl = [['a', k], ['b', k]];
+      if (!terms.length) {
+        st.ask = `${hn}: còn nhớ ${carry}. Con viết số nào?`; st.hint = 'Số nhớ ở hàng cuối cùng thì viết luôn xuống kết quả.';
+        st.say = `Viết ${carry} (nhớ) ở hàng ${HN[k]}.`; carry = 0;
+      } else if (terms.length === 1 && !carry) {
+        st.ask = `${hn}: chỉ có ${terms[0]}. Con viết số nào?`; st.hint = 'Hàng này chỉ có một chữ số, không có nhớ: hạ chữ số đó xuống.';
+        st.say = `Hạ ${terms[0]} xuống, viết ${terms[0]}.`;
+      } else {
+        const sum = terms.reduce((x, y) => x + y, 0) + carry;
+        const expr = terms.join(' + ') + (carry ? ' + 1 (nhớ)' : '');
+        st.ask = `${hn}: ${expr} = ?`;
+        st.hint = `Tính ${expr}. Được số có 2 chữ số thì chỉ viết chữ số hàng đơn vị, nhớ 1 sang hàng bên trái.`;
+        st.say = `${expr} = ${sum}, viết ${sum % 10}${sum >= 10 ? ', nhớ 1' : ''}.`;
+        carry = sum >= 10 ? 1 : 0;
+        if (carry) st.mark = { row: 'c', k: k + 1, t: '1' };
+      }
+    } else if (op === '−') {
+      const x = da[k], has = db[k] !== undefined, y = (db[k] || 0) + carry;
+      const pre = carry ? (has ? `${db[k]} thêm 1 (nhớ) là ${y}. ` : 'Có nhớ 1. ') : '';
+      st.hl = [['a', k], ['b', k]];
+      if (!has && !carry) {
+        st.ask = `${hn}: chỉ có ${x}. Con viết số nào?`; st.hint = 'Hàng này không có số trừ, không có nhớ: hạ chữ số đó xuống.';
+        st.say = `Hạ ${x} xuống, viết ${x}.`;
+      } else {
+        st.ask = `${hn}: ${pre}${x} − ${y} = ?`;
+        if (x >= y) {
+          st.hint = `Lấy ${x} − ${y}.`;
+          st.say = `${pre}${x} − ${y} = ${x - y}, viết ${x - y}.`; carry = 0;
+        } else {
+          st.hint = `${x} bé hơn ${y}, không trừ được. Lấy ${x + 10} − ${y}, rồi nhớ 1 sang hàng bên trái.`;
+          st.say = `${pre}${x} không trừ được ${y}, lấy ${x + 10} − ${y} = ${x + 10 - y}, viết ${x + 10 - y}, nhớ 1.`; carry = 1;
+          st.mark = { row: 'b', k: k + 1, t: '1' };
+        }
+      }
+    } else {
+      const x = da[k];
+      st.hl = [['a', k], ['b', 0]];
+      if (x === undefined) {
+        st.ask = `${hn}: còn nhớ ${carry}. Con viết số nào?`; st.hint = 'Số nhớ ở hàng cuối cùng thì viết luôn xuống kết quả.';
+        st.say = `Viết ${carry} (nhớ) ở hàng ${HN[k]}.`; carry = 0;
+      } else {
+        const p = x * b, sum = p + carry;
+        st.ask = `${hn}: ${b} × ${x}${carry ? `, thêm ${carry} (nhớ)` : ''} = ?`;
+        st.hint = `${b} × ${x} = ${p}${carry ? `, cộng thêm ${carry} nhớ` : ''}. Viết chữ số hàng đơn vị, nhớ chữ số hàng chục.`;
+        st.say = `${b} × ${x} = ${p}${carry ? `, thêm ${carry} là ${sum}` : ''}, viết ${sum % 10}${sum >= 10 ? `, nhớ ${Math.floor(sum / 10)}` : ''}.`;
+        carry = Math.floor(sum / 10);
+        if (carry) st.mark = { row: 'c', k: k + 1, t: String(carry) };
+      }
+    }
+    steps.push(st);
+  }
+  // phép trừ: hàng cao nhất ra 0 thì không viết
+  if (op === '−') for (let k = Rs.length; k < da.length; k++) {
+    const y = (db[k] || 0) + carry;
+    notes.push(`Hàng ${HN[k]}: ${carry && db[k] !== undefined ? `${db[k]} thêm 1 là ${y}; ` : ''}${da[k]} − ${y} = 0. Số 0 đứng đầu nên không viết.`);
+    carry = 0;
+  }
+  return { div: false, cols: Math.max(A.length, B.length, Rs.length), A, B, rlen: Rs.length, sym: op, steps, notes };
+}
+
+function calcView(q, st) {
+  const P = st.plan, S = P.steps, cur = st.cur, now = S[cur], done = cur >= S.length;
+  const isHL = (r, c) => !!now && now.hl.some(h => h[0] === r && h[1] === c);
+  const filled = {}; S.slice(0, cur).forEach(x => { filled[x.cell.join(',')] = x.d; });
+  const box = (cls, txt) => `<span class="cc ${cls}">${txt}</span>`;
+  const slot = (key, hl) => {
+    const k = key.join(',');
+    if (k in filled) return box('pen' + (hl ? ' hl' : ''), filled[k]);
+    if (now && now.cell.join(',') === k) return box('cur' + (st.bad != null ? ' no' : ''), '?');
+    return null;
+  };
+  let pad, N;
+  if (!P.div) {
+    const C = P.cols + 1; N = C;
+    const marks = {}; S.slice(0, cur).forEach(x => { if (x.mark) marks[x.mark.row + ',' + x.mark.k] = x.mark.t; });
+    let h = '';
+    for (let c = 0; c < C; c++) { const k = C - 1 - c; h += box('cr', marks['c,' + k] || ''); }
+    for (let c = 0; c < C; c++) { const k = C - 1 - c; h += box(isHL('a', k) ? 'hl' : '', k < P.A.length ? P.A[P.A.length - 1 - k] : ''); }
+    for (let c = 0; c < C; c++) {
+      const k = C - 1 - c;
+      const sup = marks['b,' + k] ? `<sup>${marks['b,' + k]}</sup>` : '';
+      h += c === 0 ? box('line sign', P.sym) : box('line' + (isHL('b', k) ? ' hl' : ''), (k < P.B.length ? P.B[P.B.length - 1 - k] : '') + sup);
+    }
+    for (let c = 0; c < C; c++) { const k = C - 1 - c; h += k < P.rlen ? (slot(['r', k]) || box('empty', '')) : box('', ''); }
+    pad = `<div class="calcgrid" style="--n:${C}">${h}</div>`;
+  } else {
+    const n = P.D.length; N = n + Math.max(P.qlen, 2) + 0.4;
+    let left = '';
+    for (let r = 0; r < P.rows; r++) for (let c = 0; c < n; c++) {
+      left += r === 0 ? box(isHL(0, c) ? 'hl' : '', P.D[c]) : (slot([r, c], isHL(r, c)) || box('', ''));
+    }
+    let qrow = ''; for (let i = 0; i < P.qlen; i++) qrow += slot(['q', i], isHL('q', i)) || box('', '');
+    pad = `<div class="calcgrid" style="--n:${n}">${left}</div>
+      <div class="divr"><div class="divb" style="--n:${P.qlen}">${box(isHL('dv') ? 'hl' : '', q.b)}</div><div class="calcgrid" style="--n:${P.qlen}">${qrow}</div></div>`;
+  }
+  const expr = q.q.replace(/^Đặt tính rồi tính:\s*/, '');
+  const m = st.msg;
+  const msgBox = m ? `<div class="helpbox ${m.kind === 'bad' ? '' : 'good'}"><div class="row between" style="align-items:flex-start"><div style="flex:1">${m.text}</div>${sayBtn(m.text)}</div></div>` : '';
+  if (done) {
+    const fin = `🎉 <b>Con đặt tính xong rồi!</b> ${nb(expr)} = <b>${nb(q.res)}</b>.${P.notes.length ? '<br>' + P.notes.join('<br>') : ''}`;
+    return `<div class="calcpad" style="--N:${N}">${pad}</div>
+      ${m && m.kind !== 'bad' ? msgBox : ''}
+      <div class="helpbox good"><div class="row between" style="align-items:flex-start"><div style="flex:1">${fin}</div>${sayBtn(fin)}</div></div>`;
+  }
+  const ask = `<b>Bước ${cur + 1}/${S.length}.</b> ${now.ask}`;
+  return `<p class="small muted center" style="font-weight:700">Con viết <b>từng chữ số</b> vào ô màu vàng, như khi đặt tính trong vở.</p>
+    <div class="calcpad" style="--N:${N}">${pad}</div>
+    <div class="calcask"><div style="flex:1">${ask}</div>${sayBtn(now.ask)}</div>
+    <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button class="nk ${st.bad === d ? 'no' : ''}" data-act="cd" data-d="${d}" aria-label="Số ${d}">${d}</button>`).join('')}</div>
+    ${msgBox}`;
+}
+function onCalc(d) {
+  const st = L.st, s = st.plan.steps[st.cur];
+  if (!s) return;
+  if (d === s.d) { st.cur++; st.tries = 0; st.bad = null; st.msg = { kind: 'ok', text: '✓ ' + s.say }; return; }
+  st.tries++; st.bad = d; L.miss++;
+  if (st.tries >= 2) { st.cur++; st.tries = 0; st.bad = null; st.msg = { kind: 'show', text: `👉 ${s.say} Con nhìn kĩ cách làm nhé!` }; }
+  else st.msg = { kind: 'bad', text: `${pick(SOFT)}<br>💡 ${s.hint}` };
+}
+document.addEventListener('keydown', e => {
+  if (!/^[0-9]$/.test(e.key) || UI.view !== 'lesson' || !L || L.finished || L.q.type !== 'calc') return;
+  if (L.steps[L.i].k !== 'do' || doSolved() || UI.gate || UI.parent || isLocked()) return;
+  e.preventDefault(); onCalc(+e.key); render();
+});
 
 function vFinish() {
   const stars = L.stars;
@@ -863,7 +1040,8 @@ app.addEventListener('click', e => {
     if (a === 'recall') { step.ans = +b.dataset.o === 0; const p = prof(); const s = p.seen[step.kn]; if (s) { s.c++; s.t = Date.now(); save(); } render(); return; }
     if (a === 'read') { step.reads = Math.max(step.reads, +b.dataset.i); render(); return; }
     const pasOpen = (app.querySelector('details.pasbox') || {}).open;
-    if (a === 'mcq') onMcq(+b.dataset.i);
+    if (a === 'cd') onCalc(+b.dataset.d);
+    else if (a === 'mcq') onMcq(+b.dataset.i);
     else if (a === 'tf') onTf(+b.dataset.i, b.dataset.v === '1');
     else if (a === 'cls') onCls(+b.dataset.c);
     else if (a === 'fill') onFill(b.dataset.w);

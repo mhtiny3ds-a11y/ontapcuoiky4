@@ -114,7 +114,7 @@ function CALC(n, expr, lbl) {
   const pos = (a + b) % opts.length;
   const r0 = opts.shift(); opts.splice(pos, 0, r0);
   return {
-    n, lbl, type: 'mcq', kn, q: q + '. Kết quả đúng là:', opts, ans: pos, calc: true,
+    n, lbl, type: 'calc', kn, q, a, b, op: { '+': '+', '-': '−', '−': '−', x: '×', '×': '×', ':': ':' }[op], res: right, opts, ans: pos,
     hint: { dat_cong: 'Viết các số thẳng cột: hàng đơn vị thẳng hàng đơn vị. Cộng từ phải sang trái, nhớ đừng quên "nhớ 1".', dat_tru: 'Trừ từ phải sang trái. Số trên bé hơn số dưới thì mượn 10, rồi nhớ 1 sang hàng bên trái.', dat_nhan: 'Nhân từ phải sang trái, mỗi lần nhớ phải cộng thêm vào kết quả hàng tiếp theo.', dat_chia: 'Chia từ trái sang phải. Mỗi lần hạ 1 chữ số. Lần nào không đủ chia thì viết 0 vào thương.' }[kn[0]],
     why: `${layout}<ol class="steps">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`,
   };
@@ -330,6 +330,7 @@ const KN = {
 
 /* Mẹo làm bài theo dạng câu */
 const MEO = {
+  calc: ['Viết các số <b>thẳng cột</b>: hàng đơn vị thẳng hàng đơn vị.', 'Cộng, trừ, nhân: tính <b>từ phải sang trái</b>, viết từng chữ số một. Có nhớ thì ghi <b>số nhớ nhỏ</b> để không quên.', 'Chia: tính <b>từ trái sang phải</b>: chia, nhân, trừ, rồi <b>hạ</b> chữ số tiếp theo.'],
   mcq: ['Đọc câu hỏi <b>2 lần</b>, chậm thôi.', 'Tìm <b>từ khóa</b> trong câu hỏi. Chú ý chữ <b>"không"</b>.', 'Gạch bỏ đáp án <b>sai rõ</b> trước, rồi chọn.'],
   tf: ['Đọc <b>từng ý một</b>.', 'Đúng như điều con biết → <b>Đ</b>. Không đúng → <b>S</b>.', 'Tính lại bằng nháp nếu có số.'],
   cls: ['Đọc từng từ, nghĩ xem nó chỉ <b>sự vật</b>, <b>hoạt động</b> hay <b>đặc điểm</b>.', 'Đặt thử từ vào câu: <b>"đang …"</b> hợp thì là động từ.', 'Chọn nhóm, nếu sai thì đọc lại thẻ nhớ.'],
@@ -337,7 +338,7 @@ const MEO = {
   match: ['Đọc ý bên trái, <b>tìm ý hợp nghĩa</b> bên phải.', 'Nối <b>ý dễ nhất</b> trước.', 'Ý còn lại cuối cùng thường nối với nhau.'],
   open: ['Đọc kĩ đề, gạch chân <b>điều đề hỏi</b>.', 'Chọn những <b>ý đúng</b> trước.', 'Đọc bài mẫu, rồi <b>chép vào vở</b> 1 lần.'],
 };
-const TYPE_NAME = { mcq: 'Khoanh tròn', tf: 'Đúng – Sai', cls: 'Phân loại', fill: 'Điền từ', match: 'Nối cột', open: 'Tự luận' };
+const TYPE_NAME = { calc: 'Đặt tính', mcq: 'Khoanh tròn', tf: 'Đúng – Sai', cls: 'Phân loại', fill: 'Điền từ', match: 'Nối cột', open: 'Tự luận' };
 
 /* ===================================================================
    TOÁN
